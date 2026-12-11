@@ -35,7 +35,7 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 18px 18px 24px;
+      padding: 16px 16px 22px;
       max-width: 460px;
       margin: 0 auto;
       user-select: none;
@@ -43,20 +43,20 @@
 
     header {
       text-align: center;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
       position: relative;
     }
 
     header h1 {
-      font-size: 1.32rem;
+      font-size: 1.28rem;
       font-weight: 700;
       letter-spacing: 0.3px;
     }
 
     header p {
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       color: var(--muted);
-      margin-top: 4px;
+      margin-top: 3px;
     }
 
     .lang-toggle {
@@ -84,32 +84,32 @@
     }
 
     .section-title {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       text-transform: uppercase;
-      letter-spacing: 1px;
+      letter-spacing: 0.9px;
       color: var(--muted);
-      margin: 14px 0 8px;
+      margin: 12px 0 7px;
       font-weight: 600;
     }
 
     .grid-3 {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
+      gap: 9px;
     }
 
     .choice-btn {
       background: var(--card);
       border: 2px solid transparent;
-      border-radius: 16px;
-      padding: 12px 8px;
+      border-radius: 15px;
+      padding: 11px 6px;
       color: var(--text);
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
       cursor: pointer;
-      transition: all 0.18s ease;
+      transition: all 0.16s ease;
     }
 
     .choice-btn > * {
@@ -121,16 +121,16 @@
     }
 
     .choice-btn .icon {
-      font-size: 1.65rem;
+      font-size: 1.55rem;
     }
 
     .choice-btn .label {
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 600;
     }
 
     .choice-btn .sub {
-      font-size: 0.71rem;
+      font-size: 0.7rem;
       color: var(--muted);
       text-align: center;
       line-height: 1.2;
@@ -141,96 +141,117 @@
       border-color: var(--accent);
     }
 
-    #vesselSection {
-      transition: opacity 0.2s ease;
-    }
-
-    #vesselSection.dimmed .choice-btn {
-      opacity: 0.55;
-    }
-
-    #vesselSection.dimmed .choice-btn.active {
-      border-color: #3e4f45;
-      background: var(--card);
-    }
-
     #vesselSection.hidden {
       display: none;
     }
 
-    /* Pasek wyboru zalania (#1 / #2 / #3) */
-    .steep-bar {
+    /* Paski opcji: Charakter naparu + Numer zalania */
+    .options-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .option-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       background: var(--card);
       border-radius: 14px;
-      padding: 8px 12px;
-      margin-top: 14px;
+      padding: 7px 11px;
+      gap: 8px;
     }
 
-    .steep-label {
-      font-size: 0.82rem;
+    .option-label {
+      font-size: 0.8rem;
       color: var(--muted);
       font-weight: 600;
+      white-space: nowrap;
     }
 
-    .steep-pills {
+    .pill-group {
       display: flex;
       gap: 6px;
     }
 
-    .steep-pill {
+    .pill-btn {
       background: #141917;
       color: var(--muted);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 6px 13px;
-      font-size: 0.82rem;
-      font-weight: 700;
+      padding: 6px 11px;
+      font-size: 0.8rem;
+      font-weight: 600;
       cursor: pointer;
       transition: all 0.15s ease;
+      white-space: nowrap;
     }
 
-    .steep-pill.active {
+    .pill-btn.active {
       background: var(--card-active);
       color: var(--accent);
       border-color: var(--accent);
     }
 
-    .steep-pill.hidden {
+    .pill-btn.active.bold-active {
+      color: var(--accent-warm);
+      border-color: var(--accent-warm);
+      background: #2b231d;
+    }
+
+    .pill-btn.hidden {
       display: none;
     }
 
     .summary-box {
       background: var(--card);
-      border-radius: 16px;
-      padding: 13px 16px;
+      border-radius: 15px;
+      padding: 11px 14px;
       margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .summary-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
     }
 
     .summary-item {
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 2px;
     }
 
     .summary-item span:first-child {
       color: var(--muted);
-      font-size: 0.74rem;
+      font-size: 0.72rem;
     }
 
     .summary-item strong {
-      font-size: 0.98rem;
+      font-size: 0.96rem;
       color: var(--accent);
     }
 
     .summary-item strong.warm-text {
       color: var(--accent-warm);
+    }
+
+    .flavor-hint {
+      font-size: 0.75rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      padding-top: 7px;
+      text-align: center;
+    }
+
+    .flavor-hint b {
+      color: var(--text);
+      font-weight: 600;
     }
 
     /* Ekran odliczania */
@@ -241,13 +262,13 @@
       justify-content: center;
       flex: 1;
       text-align: center;
-      gap: 16px;
+      gap: 14px;
     }
 
     .phase-badge {
       padding: 6px 14px;
       border-radius: 999px;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 600;
       letter-spacing: 0.4px;
       background: var(--card);
@@ -259,8 +280,8 @@
     }
 
     .timer-circle {
-      width: 224px;
-      height: 224px;
+      width: 220px;
+      height: 220px;
       border-radius: 50%;
       background: radial-gradient(circle at center, #1b221e 60%, #151a17 100%);
       border: 4px solid var(--border);
@@ -270,24 +291,41 @@
       justify-content: center;
       position: relative;
       box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+      padding: 12px;
     }
 
     .time-display {
-      font-size: 3.3rem;
+      font-size: 3.25rem;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
       letter-spacing: 1px;
     }
 
     .target-temp {
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       color: var(--muted);
-      margin-top: 4px;
+      margin-top: 3px;
+    }
+
+    .profile-tag {
+      font-size: 0.74rem;
+      margin-top: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #141917;
+      border: 1px solid var(--border);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .profile-tag.bold-tag {
+      color: var(--accent-warm);
+      border-color: #473527;
     }
 
     .adjust-row {
       display: flex;
-      gap: 10px;
+      gap: 9px;
       flex-wrap: wrap;
       justify-content: center;
     }
@@ -297,8 +335,8 @@
       color: var(--text);
       border: 1px solid #2c3630;
       border-radius: 12px;
-      padding: 10px 15px;
-      font-size: 0.86rem;
+      padding: 9px 14px;
+      font-size: 0.85rem;
       font-weight: 600;
       cursor: pointer;
     }
@@ -313,10 +351,10 @@
     }
 
     .status-msg {
-      font-size: 0.93rem;
+      font-size: 0.9rem;
       color: var(--muted);
       min-height: 1.4em;
-      max-width: 310px;
+      max-width: 315px;
       line-height: 1.4;
     }
 
@@ -324,8 +362,8 @@
     .actions {
       display: flex;
       flex-direction: column;
-      gap: 9px;
-      margin-top: 16px;
+      gap: 8px;
+      margin-top: 14px;
       width: 100%;
     }
 
@@ -333,9 +371,9 @@
       background: var(--accent);
       color: #0b120e;
       border: none;
-      border-radius: 16px;
-      padding: 16px;
-      font-size: 1.02rem;
+      border-radius: 15px;
+      padding: 15px;
+      font-size: 1rem;
       font-weight: 700;
       cursor: pointer;
       width: 100%;
@@ -354,9 +392,9 @@
       background: transparent;
       color: var(--muted);
       border: 1px solid #2b332e;
-      border-radius: 14px;
-      padding: 12px;
-      font-size: 0.86rem;
+      border-radius: 13px;
+      padding: 11px;
+      font-size: 0.84rem;
       font-weight: 600;
       cursor: pointer;
       width: 100%;
@@ -372,10 +410,10 @@
     }
 
     .wake-indicator {
-      font-size: 0.71rem;
+      font-size: 0.7rem;
       color: var(--muted);
       text-align: center;
-      margin-top: 8px;
+      margin-top: 7px;
       opacity: 0.75;
     }
   </style>
@@ -385,7 +423,7 @@
   <header>
     <button type="button" class="lang-toggle" id="langToggle" aria-label="Change language">EN</button>
     <h1 id="appTitle">🍵 Asystent Herbaty</h1>
-    <p id="subHeader">Wybierz herbatę i naczynie do studzenia</p>
+    <p id="subHeader">Wybierz herbatę, moc naparu i naczynie</p>
   </header>
 
   <!-- EKRAN KONFIGURACJI -->
@@ -395,17 +433,17 @@
       <button type="button" class="choice-btn active" data-tea="green">
         <span class="icon">🍃</span>
         <span class="label" id="lblGreen">Zielona</span>
-        <span class="sub">~78°C • 2:30</span>
+        <span class="sub" id="subGreen">~78°C • 3:00</span>
       </button>
       <button type="button" class="choice-btn" data-tea="white">
         <span class="icon">🤍</span>
         <span class="label" id="lblWhite">Biała</span>
-        <span class="sub">~82°C • 3:30</span>
+        <span class="sub" id="subWhite">~82°C • 4:30</span>
       </button>
       <button type="button" class="choice-btn" data-tea="black">
         <span class="icon">☕</span>
         <span class="label" id="lblBlack">Czarna</span>
-        <span class="sub">~98°C • 3:30</span>
+        <span class="sub" id="subBlack">~98°C • 4:15</span>
       </button>
     </div>
 
@@ -430,25 +468,38 @@
       </div>
     </div>
 
-    <!-- PASEK WYBORU ZALANIA -->
-    <div class="steep-bar">
-      <span class="steep-label" id="steepBarLabel">Zalanie liści:</span>
-      <div class="steep-pills" id="steepPills">
-        <button type="button" class="steep-pill active" data-steep="1">#1</button>
-        <button type="button" class="steep-pill" data-steep="2">#2</button>
-        <button type="button" class="steep-pill" data-steep="3" id="steepPill3">#3</button>
+    <!-- PASKI OPCJI: PROFIL MOCY + NUMER ZALANIA -->
+    <div class="options-stack">
+      <div class="option-bar">
+        <span class="option-label" id="strengthBarLabel">Charakter:</span>
+        <div class="pill-group" id="strengthPills">
+          <button type="button" class="pill-btn" data-strength="mild" id="pillMild">🌿 Łagodny</button>
+          <button type="button" class="pill-btn active bold-active" data-strength="bold" id="pillBold">🔥 Wytrawny</button>
+        </div>
+      </div>
+
+      <div class="option-bar">
+        <span class="option-label" id="steepBarLabel">Zalanie liści:</span>
+        <div class="pill-group" id="steepPills">
+          <button type="button" class="pill-btn active" data-steep="1">#1</button>
+          <button type="button" class="pill-btn" data-steep="2">#2</button>
+          <button type="button" class="pill-btn" data-steep="3" id="steepPill3">#3</button>
+        </div>
       </div>
     </div>
 
     <div class="summary-box">
-      <div class="summary-item">
-        <span id="sumCoolLabel">Etap 1: Studzenie</span>
-        <strong id="coolPreview" class="warm-text">08:00 min</strong>
+      <div class="summary-row">
+        <div class="summary-item">
+          <span id="sumCoolLabel">Etap 1: Studzenie</span>
+          <strong id="coolPreview" class="warm-text">08:00 min</strong>
+        </div>
+        <div class="summary-item" style="text-align: right;">
+          <span id="sumBrewLabel">Etap 2: Parzenie (#1)</span>
+          <strong id="brewPreview">03:00 min</strong>
+        </div>
       </div>
-      <div class="summary-item" style="text-align: right;">
-        <span id="sumBrewLabel">Etap 2: Parzenie (#1)</span>
-        <strong id="brewPreview">02:30 min</strong>
-      </div>
+      <div class="flavor-hint" id="flavorHint"></div>
     </div>
   </main>
 
@@ -459,6 +510,7 @@
     <div class="timer-circle" id="timerCircle">
       <div class="time-display" id="timeDisplay">08:00</div>
       <div class="target-temp" id="tempLabel">Cel: ~78°C</div>
+      <div class="profile-tag bold-tag" id="profileTag">🔥 Wytrawny</div>
     </div>
 
     <div class="adjust-row" id="adjustRow">
@@ -480,7 +532,8 @@
 
     <div class="actions" id="timerActions" style="display: none;">
       <button type="button" class="primary-btn" id="nextPhaseBtn" style="display: none;">Zalałem herbatę! Start parzenia</button>
-      <button type="button" class="primary-btn" id="nextSteepBtn" style="display: none;">Zalanie #2 (01:00 min)</button>
+      <button type="button" class="primary-btn" id="nextSteepPrimaryBtn" style="display: none;">Zalanie #2: Studzenie wody</button>
+      <button type="button" class="secondary-btn accent-outline" id="nextSteepSkipCoolBtn" style="display: none;">Woda ciepła → Parzenie #2 od razu</button>
       <button type="button" class="secondary-btn" id="resetBtn">Anuluj / Powrót</button>
     </div>
 
@@ -507,9 +560,16 @@
       pl: {
         pageTitle: 'Asystent Herbaty',
         appTitle: '🍵 Asystent Herbaty',
-        subSetup: 'Wybierz herbatę i naczynie do studzenia',
+        subSetup: 'Wybierz herbatę, moc naparu i naczynie',
         secTea: '1. Rodzaj herbaty',
         secVessel: '2. W czym stygnie wrzątek?',
+        strengthLabel: 'Charakter:',
+        pillMild: '🌿 Łagodny',
+        pillBold: '🔥 Wytrawny',
+        tagMild: '🌿 Napar łagodny',
+        tagBold: '🔥 Napar wytrawny (mocny)',
+        hintMild: '<b>Łagodny napar:</b> delikatniejszy, gładki smak bez cierpkości.',
+        hintBold: '<b>Wytrawny napar:</b> mocniejszy, pełny i wyrazisty smak.',
         steepLabel: 'Zalanie liści:',
         teaNames: { green: 'Zielona', white: 'Biała', black: 'Czarna' },
         teaHeader: { green: 'Herbata zielona', white: 'Herbata biała', black: 'Herbata czarna' },
@@ -521,12 +581,13 @@
         sumCool: 'Etap 1: Studzenie',
         sumBrew: (n) => `Etap 2: Parzenie (#${n})`,
         skippedBoiling: 'Pominięte (wrzątek)',
-        skippedWarm: 'Pominięte (ciepła woda)',
-        startCool: 'Start: Studzenie wody',
+        startCool: (n) => n > 1 ? `Start: Studzenie wody (Zalanie #${n})` : 'Start: Studzenie wody',
         startBrewDirect: (n) => n > 1 ? `Zalej i startuj parzenie #${n}` : 'Zalej i startuj parzenie',
-        skipCoolStart: 'Woda gotowa (~70-80°C) → Pomiń studzenie',
+        skipCoolStart: (n, time) => n > 1
+          ? `Woda gotowa (~70-80°C) → Od razu parzenie #${n} (${time})`
+          : `Woda gotowa (~70-80°C) → Pomiń studzenie (${time})`,
         skipInline: 'Pomiń →',
-        phaseCooling: 'ETAP 1: STUDZENIE WODY',
+        phaseCooling: (n) => n > 1 ? `ZALANIE #${n}: STUDZENIE WODY` : 'ETAP 1: STUDZENIE WODY',
         phaseReady: 'WODA GOTOWA!',
         phaseBrewing: (n) => n > 1 ? `PARZENIE #${n}` : 'ETAP 2: PARZENIE HERBATY',
         phaseDone: (n) => `PARZENIE #${n} GOTOWE!`,
@@ -534,13 +595,16 @@
         currentTemp: (t) => `Temperatura: ${t}`,
         msgCooling: 'Poczekaj, aż woda osiągnie odpowiednią temperaturę.',
         msgReady: (t) => `Woda ma ok. ${t}. Zalej susz i kliknij przycisk poniżej.`,
-        msgBrewing: 'Liście oddają smak...',
+        msgBrewingMild: 'Parzymy łagodny, delikatny napar...',
+        msgBrewingBold: 'Parzymy mocniejszy, wytrawny napar...',
         msgDone: 'Oddziel liście od naparu, żeby nie zgorzkniała. Smacznego!',
         msgPaused: 'Wstrzymano odliczanie.',
         pause: 'Pauza',
         resume: 'Wznów',
         nextPhase: (n) => n > 1 ? `Zalałem! Start parzenia #${n}` : 'Zalałem herbatę! Start parzenia',
-        nextSteepBtn: (n, time) => n === 2 ? `Drugie parzenie (${time} min)` : `Trzecie parzenie (${time} min)`,
+        nextSteepCool: (n) => n === 2 ? 'Drugie parzenie: Studzenie wody' : 'Trzecie parzenie: Studzenie wody',
+        nextSteepDirectBlack: (n, time) => `Drugie parzenie (${time} min)`,
+        nextSteepSkipCool: (n, time) => `Woda gotowa (~70-80°C) → Od razu parzenie #${n} (${time})`,
         cancel: 'Anuluj',
         newTea: 'Nowa herbata / Powrót',
         wakeReady: 'Gotowy do pracy',
@@ -550,9 +614,16 @@
       en: {
         pageTitle: 'Tea Timer',
         appTitle: '🍵 Tea Timer',
-        subSetup: 'Select tea type and cooling vessel',
+        subSetup: 'Select tea, brew strength, and vessel',
         secTea: '1. Tea type',
         secVessel: '2. Cooling vessel',
+        strengthLabel: 'Profile:',
+        pillMild: '🌿 Mild',
+        pillBold: '🔥 Bold',
+        tagMild: '🌿 Mild & smooth',
+        tagBold: '🔥 Bold & full-bodied',
+        hintMild: '<b>Mild brew:</b> smoother, delicate taste without astringency.',
+        hintBold: '<b>Bold brew:</b> stronger, fuller, and more expressive flavor.',
         steepLabel: 'Infusion:',
         teaNames: { green: 'Green', white: 'White', black: 'Black' },
         teaHeader: { green: 'Green tea', white: 'White tea', black: 'Black tea' },
@@ -564,12 +635,13 @@
         sumCool: 'Step 1: Cooling',
         sumBrew: (n) => `Step 2: Steeping (#${n})`,
         skippedBoiling: 'Skipped (boiling)',
-        skippedWarm: 'Skipped (warm water)',
-        startCool: 'Start: Cool water',
+        startCool: (n) => n > 1 ? `Start: Cool water (Steep #${n})` : 'Start: Cool water',
         startBrewDirect: (n) => n > 1 ? `Pour & start steep #${n}` : 'Pour & start steeping',
-        skipCoolStart: 'Water ready (~70-80°C) → Skip cooling',
+        skipCoolStart: (n, time) => n > 1
+          ? `Water ready (~70-80°C) → Start steep #${n} (${time})`
+          : `Water ready (~70-80°C) → Skip cooling (${time})`,
         skipInline: 'Skip →',
-        phaseCooling: 'STEP 1: COOLING WATER',
+        phaseCooling: (n) => n > 1 ? `STEEP #${n}: COOLING WATER` : 'STEP 1: COOLING WATER',
         phaseReady: 'WATER READY!',
         phaseBrewing: (n) => n > 1 ? `STEEPING #${n}` : 'STEP 2: STEEPING TEA',
         phaseDone: (n) => `STEEP #${n} IS READY!`,
@@ -577,13 +649,16 @@
         currentTemp: (t) => `Temperature: ${t}`,
         msgCooling: 'Wait until the water cools to the right temperature.',
         msgReady: (t) => `Water is at ${t}. Pour over leaves and tap below.`,
-        msgBrewing: 'Leaves are steeping...',
+        msgBrewingMild: 'Steeping a mild, smooth infusion...',
+        msgBrewingBold: 'Steeping a bold, full-bodied infusion...',
         msgDone: 'Remove the leaves so it doesn’t turn bitter. Enjoy!',
         msgPaused: 'Countdown paused.',
         pause: 'Pause',
         resume: 'Resume',
         nextPhase: (n) => n > 1 ? `Poured! Start steep #${n}` : 'Poured! Start steeping',
-        nextSteepBtn: (n, time) => n === 2 ? `Second steep (${time} min)` : `Third steep (${time} min)`,
+        nextSteepCool: (n) => n === 2 ? 'Second steep: Cool water' : 'Third steep: Cool water',
+        nextSteepDirectBlack: (n, time) => `Second steep (${time} min)`,
+        nextSteepSkipCool: (n, time) => `Water ready (~70-80°C) → Start steep #${n} (${time})`,
         cancel: 'Cancel',
         newTea: 'New tea / Back',
         wakeReady: 'Ready',
@@ -592,38 +667,51 @@
       }
     };
 
-    // Czasy parzenia dla kolejnych zalań (#1, #2, #3) w sekundach
+    // Czasy parzenia w sekundach dla profilu Łagodnego (mild) i Wytrawnego (bold)
     const TEAS = {
       green: {
+        shortTemp: '~78°C',
         temp: '~78°C',
-        brews: [150, 60, 90], // #1: 2:30, #2: 1:00, #3: 1:30
+        brews: {
+          mild: [135, 60, 90],  // #1: 2:15, #2: 1:00, #3: 1:30
+          bold: [180, 90, 135]  // #1: 3:00, #2: 1:30, #3: 2:15
+        },
         cool: { kettle: 480, jug: 240, mug: 150 }
       },
       white: {
+        shortTemp: '~82°C',
         temp: '~82°C',
-        brews: [210, 75, 120], // #1: 3:30, #2: 1:15, #3: 2:00
+        brews: {
+          mild: [180, 90, 120],  // #1: 3:00, #2: 1:30, #3: 2:00
+          bold: [270, 135, 180]  // #1: 4:30, #2: 2:15, #3: 3:00
+        },
         cool: { kettle: 390, jug: 195, mug: 120 }
       },
       black: {
-        temp: null, // wrzątek
-        brews: [210, 120], // #1: 3:30, #2: 2:00 (brak #3)
+        shortTemp: '~98°C',
+        temp: null, // wrzątek z I18N
+        brews: {
+          mild: [180, 120],      // #1: 3:00, #2: 2:00
+          bold: [255, 180]       // #1: 4:15, #2: 3:00
+        },
         cool: null
       }
     };
 
-    // Stan początkowy: polski, zielona, czajnik, zalanie #1
+    // Domyślnie: polski, zielona, czajnik, profil wytrawny (bold), zalanie #1
     let currentLang = safeGetStorage('tea_lang', 'pl');
     if (!I18N[currentLang]) currentLang = 'pl';
 
     let selectedTea = safeGetStorage('tea_type_v2', 'green');
-    let selectedVessel = safeGetStorage('tea_vessel_v2', 'kettle');
-
     if (!TEAS[selectedTea]) selectedTea = 'green';
+
+    let selectedVessel = safeGetStorage('tea_vessel_v2', 'kettle');
     if (!['kettle', 'jug', 'mug'].includes(selectedVessel)) selectedVessel = 'kettle';
 
-    let selectedSteep = 1; // 1 | 2 | 3
-    let forceCoolingOnRebrew = false; // przy zalaniu #2/#3 domyślnie pomija studzenie, chyba że użytkownik kliknie naczynie
+    let selectedStrength = safeGetStorage('tea_strength_v1', 'bold');
+    if (!['mild', 'bold'].includes(selectedStrength)) selectedStrength = 'bold';
 
+    let selectedSteep = 1; // 1 | 2 | 3
     let currentPhase = 'idle'; // idle | cooling | ready_to_brew | brewing | done
     let remainingSeconds = 0;
     let endTime = null;
@@ -639,20 +727,30 @@
     const subHeader = document.getElementById('subHeader');
     const secTeaTitle = document.getElementById('secTeaTitle');
     const secVesselTitle = document.getElementById('secVesselTitle');
+    const strengthBarLabel = document.getElementById('strengthBarLabel');
+    const pillMild = document.getElementById('pillMild');
+    const pillBold = document.getElementById('pillBold');
     const steepBarLabel = document.getElementById('steepBarLabel');
+
     const lblGreen = document.getElementById('lblGreen');
     const lblWhite = document.getElementById('lblWhite');
     const lblBlack = document.getElementById('lblBlack');
+    const subGreen = document.getElementById('subGreen');
+    const subWhite = document.getElementById('subWhite');
+    const subBlack = document.getElementById('subBlack');
+
     const lblKettle = document.getElementById('lblKettle');
     const subKettle = document.getElementById('subKettle');
     const lblJug = document.getElementById('lblJug');
     const lblMug = document.getElementById('lblMug');
     const sumCoolLabel = document.getElementById('sumCoolLabel');
     const sumBrewLabel = document.getElementById('sumBrewLabel');
+    const flavorHint = document.getElementById('flavorHint');
 
     const teaButtons = document.querySelectorAll('#teaGrid .choice-btn');
     const vesselButtons = document.querySelectorAll('#vesselGrid .choice-btn');
-    const steepPills = document.querySelectorAll('#steepPills .steep-pill');
+    const strengthPills = document.querySelectorAll('#strengthPills .pill-btn');
+    const steepPills = document.querySelectorAll('#steepPills .pill-btn');
     const steepPill3 = document.getElementById('steepPill3');
     const vesselSection = document.getElementById('vesselSection');
     const coolPreview = document.getElementById('coolPreview');
@@ -668,12 +766,14 @@
     const phaseBadge = document.getElementById('phaseBadge');
     const timeDisplay = document.getElementById('timeDisplay');
     const tempLabel = document.getElementById('tempLabel');
+    const profileTag = document.getElementById('profileTag');
     const statusMsg = document.getElementById('statusMsg');
     const adjustRow = document.getElementById('adjustRow');
     const pauseBtn = document.getElementById('pauseBtn');
     const skipCoolingInlineBtn = document.getElementById('skipCoolingInlineBtn');
     const nextPhaseBtn = document.getElementById('nextPhaseBtn');
-    const nextSteepBtn = document.getElementById('nextSteepBtn');
+    const nextSteepPrimaryBtn = document.getElementById('nextSteepPrimaryBtn');
+    const nextSteepSkipCoolBtn = document.getElementById('nextSteepSkipCoolBtn');
     const resetBtn = document.getElementById('resetBtn');
     const wakeStatus = document.getElementById('wakeStatus');
 
@@ -685,17 +785,14 @@
       return TEAS[teaKey].temp || t().tempBoiling;
     }
 
-    function getBrewDuration(teaKey, steepNum) {
-      const brews = TEAS[teaKey].brews;
-      const idx = Math.min(Math.max(1, steepNum), brews.length) - 1;
-      return brews[idx];
+    function getMaxSteeps(teaKey) {
+      return TEAS[teaKey].brews[selectedStrength].length;
     }
 
-    function shouldCoolOnStart() {
-      const tea = TEAS[selectedTea];
-      if (!tea.cool) return false;
-      if (selectedSteep === 1) return true;
-      return forceCoolingOnRebrew;
+    function getBrewDuration(teaKey, steepNum, strength = selectedStrength) {
+      const list = TEAS[teaKey].brews[strength];
+      const idx = Math.min(Math.max(1, steepNum), list.length) - 1;
+      return list[idx];
     }
 
     function formatTime(sec) {
@@ -703,6 +800,12 @@
       const m = Math.floor(s / 60);
       const r = s % 60;
       return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+    }
+
+    function formatShortMin(sec) {
+      const m = Math.floor(sec / 60);
+      const r = sec % 60;
+      return `${m}:${String(r).padStart(2, '0')}`;
     }
 
     function updateWakeText() {
@@ -720,16 +823,20 @@
       appTitle.textContent = tr.appTitle;
       secTeaTitle.textContent = tr.secTea;
       secVesselTitle.textContent = tr.secVessel;
+      strengthBarLabel.textContent = tr.strengthLabel;
+      pillMild.textContent = tr.pillMild;
+      pillBold.textContent = tr.pillBold;
       steepBarLabel.textContent = tr.steepLabel;
+
       lblGreen.textContent = tr.teaNames.green;
       lblWhite.textContent = tr.teaNames.white;
       lblBlack.textContent = tr.teaNames.black;
+
       lblKettle.textContent = tr.kettle;
       subKettle.textContent = tr.kettleSub;
       lblJug.textContent = tr.jug;
       lblMug.textContent = tr.mug;
       sumCoolLabel.textContent = tr.sumCool;
-      skipCoolStartBtn.textContent = tr.skipCoolStart;
       skipCoolingInlineBtn.textContent = tr.skipInline;
 
       updateSetupUI();
@@ -740,11 +847,17 @@
     function updateSetupUI() {
       const tea = TEAS[selectedTea];
       const tr = t();
+      const maxSteeps = getMaxSteeps(selectedTea);
 
-      // Jeśli czarna herbata miała wybrane #3, cofnij na #2
-      if (selectedSteep > tea.brews.length) {
-        selectedSteep = tea.brews.length;
+      if (selectedSteep > maxSteeps) {
+        selectedSteep = maxSteeps;
       }
+
+      // Podpisy na kafelkach herbat pokazują czas wybranego zalania i mocy
+      subGreen.textContent = `${TEAS.green.shortTemp} • ${formatShortMin(getBrewDuration('green', selectedSteep))}`;
+      subWhite.textContent = `${TEAS.white.shortTemp} • ${formatShortMin(getBrewDuration('white', selectedSteep))}`;
+      const blackDisplaySteep = Math.min(selectedSteep, getMaxSteeps('black'));
+      subBlack.textContent = `${TEAS.black.shortTemp} • ${formatShortMin(getBrewDuration('black', blackDisplaySteep))}`;
 
       teaButtons.forEach(btn => {
         btn.classList.toggle('active', btn.dataset.tea === selectedTea);
@@ -753,9 +866,13 @@
         btn.classList.toggle('active', btn.dataset.vessel === selectedVessel);
       });
 
-      // Widoczność pigułki #3
-      steepPill3.classList.toggle('hidden', tea.brews.length < 3);
+      strengthPills.forEach(pill => {
+        const isAct = pill.dataset.strength === selectedStrength;
+        pill.classList.toggle('active', isAct);
+        pill.classList.toggle('bold-active', isAct && selectedStrength === 'bold');
+      });
 
+      steepPill3.classList.toggle('hidden', maxSteeps < 3);
       steepPills.forEach(pill => {
         pill.classList.toggle('active', Number(pill.dataset.steep) === selectedSteep);
       });
@@ -763,41 +880,30 @@
       const brewSec = getBrewDuration(selectedTea, selectedSteep);
       sumBrewLabel.textContent = tr.sumBrew(selectedSteep);
       brewPreview.textContent = `${formatTime(brewSec)} min`;
+      flavorHint.innerHTML = selectedStrength === 'bold' ? tr.hintBold : tr.hintMild;
 
-      const willCool = shouldCoolOnStart();
-
+      // Studzenie zachowuje się identycznie dla #1, #2 i #3 (bez wygaszania kafelków)
       if (!tea.cool) {
-        // Czarna herbata - brak sekcji naczyń i brak przycisku pomijania studzenia
         vesselSection.classList.add('hidden');
-        vesselSection.classList.remove('dimmed');
         coolPreview.textContent = tr.skippedBoiling;
         coolPreview.classList.remove('warm-text');
         startBtn.textContent = tr.startBrewDirect(selectedSteep);
         startBtn.classList.remove('warm');
         skipCoolStartBtn.style.display = 'none';
-      } else if (willCool) {
-        // Zielona / Biała ze studzeniem wrzątku
+      } else {
         vesselSection.classList.remove('hidden');
-        vesselSection.classList.remove('dimmed');
         const coolSec = tea.cool[selectedVessel];
         coolPreview.textContent = `${formatTime(coolSec)} min`;
         coolPreview.classList.add('warm-text');
-        startBtn.textContent = tr.startCool;
+        startBtn.textContent = tr.startCool(selectedSteep);
         startBtn.classList.add('warm');
+        skipCoolStartBtn.textContent = tr.skipCoolStart(selectedSteep, formatTime(brewSec));
         skipCoolStartBtn.style.display = 'block';
-      } else {
-        // Zielona / Biała dla zalania #2 lub #3 (domyślnie pomija studzenie, ale można kliknąć naczynie, żeby je włączyć)
-        vesselSection.classList.remove('hidden');
-        vesselSection.classList.add('dimmed');
-        coolPreview.textContent = tr.skippedWarm;
-        coolPreview.classList.remove('warm-text');
-        startBtn.textContent = tr.startBrewDirect(selectedSteep);
-        startBtn.classList.remove('warm');
-        skipCoolStartBtn.style.display = 'none';
       }
 
       safeSetStorage('tea_type_v2', selectedTea);
       safeSetStorage('tea_vessel_v2', selectedVessel);
+      safeSetStorage('tea_strength_v1', selectedStrength);
     }
 
     function refreshActiveTimerTexts() {
@@ -809,12 +915,17 @@
       const tr = t();
       const tea = TEAS[selectedTea];
       const tempStr = getTeaTemp(selectedTea);
+      const maxSteeps = getMaxSteeps(selectedTea);
+
       subHeader.textContent = tr.teaHeader[selectedTea];
       pauseBtn.textContent = isPaused ? tr.resume : tr.pause;
       nextPhaseBtn.textContent = tr.nextPhase(selectedSteep);
 
+      profileTag.textContent = selectedStrength === 'bold' ? tr.tagBold : tr.tagMild;
+      profileTag.classList.toggle('bold-tag', selectedStrength === 'bold');
+
       if (currentPhase === 'cooling') {
-        phaseBadge.textContent = tr.phaseCooling;
+        phaseBadge.textContent = tr.phaseCooling(selectedSteep);
         tempLabel.textContent = tr.targetTemp(tempStr);
         statusMsg.textContent = isPaused ? tr.msgPaused : tr.msgCooling;
         resetBtn.textContent = tr.cancel;
@@ -826,7 +937,8 @@
       } else if (currentPhase === 'brewing') {
         phaseBadge.textContent = tr.phaseBrewing(selectedSteep);
         tempLabel.textContent = tr.currentTemp(tempStr);
-        statusMsg.textContent = isPaused ? tr.msgPaused : tr.msgBrewing;
+        const brewMsg = selectedStrength === 'bold' ? tr.msgBrewingBold : tr.msgBrewingMild;
+        statusMsg.textContent = isPaused ? tr.msgPaused : brewMsg;
         resetBtn.textContent = tr.cancel;
       } else if (currentPhase === 'done') {
         phaseBadge.textContent = tr.phaseDone(selectedSteep);
@@ -834,10 +946,17 @@
         statusMsg.textContent = tr.msgDone;
         resetBtn.textContent = tr.newTea;
 
-        if (selectedSteep < tea.brews.length) {
+        if (selectedSteep < maxSteeps) {
           const nextNum = selectedSteep + 1;
           const nextSec = getBrewDuration(selectedTea, nextNum);
-          nextSteepBtn.textContent = tr.nextSteepBtn(nextNum, formatTime(nextSec));
+          if (tea.cool) {
+            nextSteepPrimaryBtn.textContent = tr.nextSteepCool(nextNum);
+            nextSteepPrimaryBtn.classList.add('warm');
+            nextSteepSkipCoolBtn.textContent = tr.nextSteepSkipCool(nextNum, formatTime(nextSec));
+          } else {
+            nextSteepPrimaryBtn.textContent = tr.nextSteepDirectBlack(nextNum, formatTime(nextSec));
+            nextSteepPrimaryBtn.classList.remove('warm');
+          }
         }
       }
     }
@@ -932,7 +1051,6 @@
       btn.addEventListener('click', () => {
         selectedTea = btn.dataset.tea;
         selectedSteep = 1;
-        forceCoolingOnRebrew = false;
         updateSetupUI();
       });
     });
@@ -940,10 +1058,13 @@
     vesselButtons.forEach(btn => {
       btn.addEventListener('click', () => {
         selectedVessel = btn.dataset.vessel;
-        // Jeśli użytkownik kliknie naczynie przy zalaniu #2/#3, włącza studzenie świeżego wrzątku
-        if (selectedSteep > 1) {
-          forceCoolingOnRebrew = true;
-        }
+        updateSetupUI();
+      });
+    });
+
+    strengthPills.forEach(pill => {
+      pill.addEventListener('click', () => {
+        selectedStrength = pill.dataset.strength;
         updateSetupUI();
       });
     });
@@ -951,7 +1072,6 @@
     steepPills.forEach(pill => {
       pill.addEventListener('click', () => {
         selectedSteep = Number(pill.dataset.steep);
-        forceCoolingOnRebrew = false;
         updateSetupUI();
       });
     });
@@ -991,7 +1111,6 @@
       currentPhase = 'idle';
       isPaused = false;
       selectedSteep = 1;
-      forceCoolingOnRebrew = false;
       releaseWakeLock();
       timerScreen.style.display = 'none';
       timerActions.style.display = 'none';
@@ -1008,7 +1127,8 @@
       adjustRow.style.display = 'flex';
       skipCoolingInlineBtn.style.display = 'inline-block';
       nextPhaseBtn.style.display = 'none';
-      nextSteepBtn.style.display = 'none';
+      nextSteepPrimaryBtn.style.display = 'none';
+      nextSteepSkipCoolBtn.style.display = 'none';
 
       startCountdown(tea.cool[selectedVessel]);
       refreshActiveTimerTexts();
@@ -1020,7 +1140,8 @@
       adjustRow.style.display = 'flex';
       skipCoolingInlineBtn.style.display = 'none';
       nextPhaseBtn.style.display = 'none';
-      nextSteepBtn.style.display = 'none';
+      nextSteepPrimaryBtn.style.display = 'none';
+      nextSteepSkipCoolBtn.style.display = 'none';
 
       const duration = getBrewDuration(selectedTea, selectedSteep);
       startCountdown(duration);
@@ -1029,6 +1150,7 @@
 
     function handlePhaseComplete(silentSkip = false) {
       const tea = TEAS[selectedTea];
+      const maxSteeps = getMaxSteeps(selectedTea);
 
       if (currentPhase === 'cooling') {
         currentPhase = 'ready_to_brew';
@@ -1036,7 +1158,8 @@
         adjustRow.style.display = 'none';
         skipCoolingInlineBtn.style.display = 'none';
         nextPhaseBtn.style.display = 'block';
-        nextSteepBtn.style.display = 'none';
+        nextSteepPrimaryBtn.style.display = 'none';
+        nextSteepSkipCoolBtn.style.display = 'none';
         refreshActiveTimerTexts();
       } else if (currentPhase === 'brewing') {
         currentPhase = 'done';
@@ -1044,10 +1167,12 @@
         adjustRow.style.display = 'none';
         nextPhaseBtn.style.display = 'none';
 
-        if (selectedSteep < tea.brews.length) {
-          nextSteepBtn.style.display = 'block';
+        if (selectedSteep < maxSteeps) {
+          nextSteepPrimaryBtn.style.display = 'block';
+          nextSteepSkipCoolBtn.style.display = tea.cool ? 'block' : 'none';
         } else {
-          nextSteepBtn.style.display = 'none';
+          nextSteepPrimaryBtn.style.display = 'none';
+          nextSteepSkipCoolBtn.style.display = 'none';
         }
         refreshActiveTimerTexts();
       }
@@ -1059,14 +1184,13 @@
       requestWakeLock();
       switchToTimerView();
 
-      if (shouldCoolOnStart()) {
+      if (TEAS[selectedTea].cool) {
         beginCooling();
       } else {
         beginBrewing();
       }
     });
 
-    // Szybkie pominięcie studzenia prosto z ekranu głównego (np. woda ~70°C z butelki termicznej)
     skipCoolStartBtn.addEventListener('click', () => {
       initAudio();
       requestWakeLock();
@@ -1074,7 +1198,6 @@
       beginBrewing();
     });
 
-    // Pominięcie studzenia w trakcie trwania odliczania Etapu 1
     skipCoolingInlineBtn.addEventListener('click', () => {
       if (currentPhase !== 'cooling') return;
       clearInterval(timerInterval);
@@ -1087,10 +1210,24 @@
       beginBrewing();
     });
 
-    // Kolejne parzenie (#2 lub #3) po zakończeniu poprzedniego
-    nextSteepBtn.addEventListener('click', () => {
+    // Kolejne zalanie po zakończeniu poprzedniego (ze studzeniem dla zielonej/białej lub bezpośrednio dla czarnej)
+    nextSteepPrimaryBtn.addEventListener('click', () => {
       const tea = TEAS[selectedTea];
-      if (selectedSteep < tea.brews.length) {
+      if (selectedSteep < getMaxSteeps(selectedTea)) {
+        selectedSteep += 1;
+        initAudio();
+        requestWakeLock();
+        if (tea.cool) {
+          beginCooling();
+        } else {
+          beginBrewing();
+        }
+      }
+    });
+
+    // Kolejne zalanie z pominięciem studzenia (gdy woda jest już ciepła)
+    nextSteepSkipCoolBtn.addEventListener('click', () => {
+      if (selectedSteep < getMaxSteeps(selectedTea)) {
         selectedSteep += 1;
         initAudio();
         requestWakeLock();
