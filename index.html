@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#121614">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Asystent Herbaty</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍵</text></svg>">
+  <style>
+    :root {
+      --bg: #121614;
+      --card: #1c221f;
+      --card-active: #27332c;
+      --accent: #68b684;
+      --accent-warm: #d49a6a;
+      --text: #eef2ef;
+      --muted: #8e9a93;
+      --danger: #d96b6b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 20px 18px 28px;
+      max-width: 460px;
+      margin: 0 auto;
+      user-select: none;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 12px;
+      position: relative;
+    }
+
+    header h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+
+    header p {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .lang-toggle {
+      position: absolute;
+      top: 2px;
+      right: 0;
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid #28332d;
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      opacity: 0.75;
+      transition: opacity 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .lang-toggle:hover,
+    .lang-toggle:active {
+      opacity: 1;
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    .section-title {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--muted);
+      margin: 16px 0 10px;
+      font-weight: 600;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .choice-btn {
+      background: var(--card);
+      border: 2px solid transparent;
+      border-radius: 16px;
+      padding: 14px 8px;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .choice-btn > * {
+      pointer-events: none;
+    }
+
+    .choice-btn:hover {
+      border-color: #36453c;
+    }
+
+    .choice-btn .icon {
+      font-size: 1.75rem;
+    }
+
+    .choice-btn .label {
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+
+    .choice-btn .sub {
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.2;
+    }
+
+    .choice-btn.active {
+      background: var(--card-active);
+      border-color: var(--accent);
+    }
+
+    #vesselSection {
+      transition: opacity 0.2s ease;
+    }
+
+    #vesselSection.hidden {
+      display: none;
+    }
+
+    .summary-box {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-top: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.88rem;
+    }
+
+    .summary-item {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .summary-item span:first-child {
+      color: var(--muted);
+      font-size: 0.75rem;
+    }
+
+    .summary-item strong {
+      font-size: 1rem;
+      color: var(--accent);
+    }
+
+    /* Ekran odliczania */
+    #timerScreen {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex: 1;
+      text-align: center;
+      gap: 18px;
+    }
+
+    .phase-badge {
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      background: var(--card);
+      color: var(--accent);
+    }
+
+    .phase-badge.cool {
+      color: var(--accent-warm);
+    }
+
+    .timer-circle {
+      width: 230px;
+      height: 230px;
+      border-radius: 50%;
+      background: radial-gradient(circle at center, #1b221e 60%, #151a17 100%);
+      border: 4px solid #28332d;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+    }
+
+    .time-display {
+      font-size: 3.4rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 1px;
+    }
+
+    .target-temp {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .adjust-row {
+      display: flex;
+      gap: 12px;
+    }
+
+    .small-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid #2c3630;
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .small-btn:active {
+      transform: scale(0.96);
+    }
+
+    .status-msg {
+      font-size: 0.95rem;
+      color: var(--muted);
+      min-height: 1.4em;
+      max-width: 300px;
+      line-height: 1.4;
+    }
+
+    /* Przyciski akcji na dole */
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 20px;
+      width: 100%;
+    }
+
+    .primary-btn {
+      background: var(--accent);
+      color: #0b120e;
+      border: none;
+      border-radius: 16px;
+      padding: 17px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+      transition: transform 0.1s ease, background 0.2s ease;
+    }
+
+    .primary-btn.warm {
+      background: var(--accent-warm);
+    }
+
+    .primary-btn:active {
+      transform: scale(0.98);
+    }
+
+    .secondary-btn {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid #2b332e;
+      border-radius: 14px;
+      padding: 13px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .wake-indicator {
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 8px;
+      opacity: 0.75;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <button type="button" class="lang-toggle" id="langToggle" aria-label="Change language">EN</button>
+    <h1 id="appTitle">🍵 Asystent Herbaty</h1>
+    <p id="subHeader">Wybierz herbatę i naczynie do studzenia</p>
+  </header>
+
+  <!-- EKRAN KONFIGURACJI -->
+  <main id="setupScreen">
+    <div class="section-title" id="secTeaTitle">1. Rodzaj herbaty</div>
+    <div class="grid-3" id="teaGrid">
+      <button type="button" class="choice-btn active" data-tea="green">
+        <span class="icon">🍃</span>
+        <span class="label" id="lblGreen">Zielona</span>
+        <span class="sub">~78°C • 2:30</span>
+      </button>
+      <button type="button" class="choice-btn" data-tea="white">
+        <span class="icon">🤍</span>
+        <span class="label" id="lblWhite">Biała</span>
+        <span class="sub">~82°C • 3:30</span>
+      </button>
+      <button type="button" class="choice-btn" data-tea="black">
+        <span class="icon">☕</span>
+        <span class="label" id="lblBlack">Czarna</span>
+        <span class="sub">~98°C • 3:30</span>
+      </button>
+    </div>
+
+    <div id="vesselSection">
+      <div class="section-title" id="secVesselTitle">2. W czym stygnie wrzątek?</div>
+      <div class="grid-3" id="vesselGrid">
+        <button type="button" class="choice-btn active" data-vessel="kettle">
+          <span class="icon">🫖</span>
+          <span class="label" id="lblKettle">Czajnik</span>
+          <span class="sub" id="subKettle">Dużo wody</span>
+        </button>
+        <button type="button" class="choice-btn" data-vessel="jug">
+          <span class="icon">🫗</span>
+          <span class="label" id="lblJug">Dzbanek</span>
+          <span class="sub">~400-500 ml</span>
+        </button>
+        <button type="button" class="choice-btn" data-vessel="mug">
+          <span class="icon">🍵</span>
+          <span class="label" id="lblMug">Kubek</span>
+          <span class="sub">~300-350 ml</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="summary-box">
+      <div class="summary-item">
+        <span id="sumCoolLabel">Etap 1: Studzenie</span>
+        <strong id="coolPreview">08:00 min</strong>
+      </div>
+      <div class="summary-item" style="text-align: right;">
+        <span id="sumBrewLabel">Etap 2: Parzenie</span>
+        <strong id="brewPreview">02:30 min</strong>
+      </div>
+    </div>
+  </main>
+
+  <!-- EKRAN TIMERA -->
+  <main id="timerScreen">
+    <div class="phase-badge" id="phaseBadge">ETAP 1: STUDZENIE WODY</div>
+
+    <div class="timer-circle" id="timerCircle">
+      <div class="time-display" id="timeDisplay">08:00</div>
+      <div class="target-temp" id="tempLabel">Cel: ~78°C</div>
+    </div>
+
+    <div class="adjust-row" id="adjustRow">
+      <button type="button" class="small-btn" id="minus30Btn">-30s</button>
+      <button type="button" class="small-btn" id="pauseBtn">Pauza</button>
+      <button type="button" class="small-btn" id="plus30Btn">+30s</button>
+    </div>
+
+    <p class="status-msg" id="statusMsg">Woda spokojnie stygnie...</p>
+  </main>
+
+  <!-- PRZYCISKI DOLNE -->
+  <footer>
+    <div class="actions" id="setupActions">
+      <button type="button" class="primary-btn warm" id="startBtn">Start: Studzenie wody</button>
+    </div>
+
+    <div class="actions" id="timerActions" style="display: none;">
+      <button type="button" class="primary-btn" id="nextPhaseBtn" style="display: none;">Zalałem herbatę! Start parzenia</button>
+      <button type="button" class="secondary-btn" id="secondBrewBtn" style="display: none;">Drugie parzenie (1:00 min)</button>
+      <button type="button" class="secondary-btn" id="resetBtn">Anuluj / Powrót</button>
+    </div>
+
+    <div class="wake-indicator" id="wakeStatus">Gotowy do pracy</div>
+  </footer>
+
+  <script>
+    function safeGetStorage(key, fallback) {
+      try {
+        const val = window.localStorage.getItem(key);
+        return val || fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function safeSetStorage(key, value) {
+      try {
+        window.localStorage.setItem(key, value);
+      } catch (e) {}
+    }
+
+    const I18N = {
+      pl: {
+        pageTitle: 'Asystent Herbaty',
+        appTitle: '🍵 Asystent Herbaty',
+        subSetup: 'Wybierz herbatę i naczynie do studzenia',
+        secTea: '1. Rodzaj herbaty',
+        secVessel: '2. W czym stygnie wrzątek?',
+        teaNames: { green: 'Zielona', white: 'Biała', black: 'Czarna' },
+        teaHeader: { green: 'Herbata zielona', white: 'Herbata biała', black: 'Herbata czarna' },
+        tempBoiling: '~98°C (Wrzątek)',
+        kettle: 'Czajnik',
+        kettleSub: 'Dużo wody',
+        jug: 'Dzbanek',
+        mug: 'Kubek',
+        sumCool: 'Etap 1: Studzenie',
+        sumBrew: 'Etap 2: Parzenie',
+        skipped: 'Pominięte (wrzątek)',
+        startCool: 'Start: Studzenie wody',
+        startBrewNow: 'Zalej i startuj parzenie',
+        phaseCooling: 'ETAP 1: STUDZENIE WODY',
+        phaseReady: 'WODA GOTOWA!',
+        phaseBrewing: 'ETAP 2: PARZENIE HERBATY',
+        phaseSecondBrew: 'PARZENIE #2',
+        phaseDone: 'HERBATA GOTOWA!',
+        targetTemp: (t) => `Cel: ${t}`,
+        currentTemp: (t) => `Temperatura: ${t}`,
+        msgCooling: 'Poczekaj, aż woda osiągnie odpowiednią temperaturę.',
+        msgReady: (t) => `Woda ma ok. ${t}. Zalej susz i kliknij przycisk poniżej.`,
+        msgBrewing: 'Liście oddają smak...',
+        msgDone: 'Oddziel liście od naparu, żeby nie zgorzkniała. Smacznego!',
+        msgPaused: 'Wstrzymano odliczanie.',
+        pause: 'Pauza',
+        resume: 'Wznów',
+        nextPhase: 'Zalałem herbatę! Start parzenia',
+        secondBrew: (time) => `Drugie parzenie (${time} min)`,
+        cancel: 'Anuluj',
+        newTea: 'Nowa herbata',
+        wakeReady: 'Gotowy do pracy',
+        wakeActive: 'Ekran pozostanie włączony podczas odliczania',
+        wakeFallback: 'Tryb standardowy'
+      },
+      en: {
+        pageTitle: 'Tea Timer',
+        appTitle: '🍵 Tea Timer',
+        subSetup: 'Select tea type and cooling vessel',
+        secTea: '1. Tea type',
+        secVessel: '2. Cooling vessel',
+        teaNames: { green: 'Green', white: 'White', black: 'Black' },
+        teaHeader: { green: 'Green tea', white: 'White tea', black: 'Black tea' },
+        tempBoiling: '~98°C (Boiling)',
+        kettle: 'Kettle',
+        kettleSub: 'Full batch',
+        jug: 'Pitcher',
+        mug: 'Mug',
+        sumCool: 'Step 1: Cooling',
+        sumBrew: 'Step 2: Steeping',
+        skipped: 'Skipped (boiling)',
+        startCool: 'Start: Cool water',
+        startBrewNow: 'Pour & start steeping',
+        phaseCooling: 'STEP 1: COOLING WATER',
+        phaseReady: 'WATER READY!',
+        phaseBrewing: 'STEP 2: STEEPING TEA',
+        phaseSecondBrew: 'STEEPING #2',
+        phaseDone: 'TEA IS READY!',
+        targetTemp: (t) => `Target: ${t}`,
+        currentTemp: (t) => `Temperature: ${t}`,
+        msgCooling: 'Wait until the water cools to the right temperature.',
+        msgReady: (t) => `Water is at ${t}. Pour over leaves and tap below.`,
+        msgBrewing: 'Leaves are steeping...',
+        msgDone: 'Remove the leaves so it doesn’t turn bitter. Enjoy!',
+        msgPaused: 'Countdown paused.',
+        pause: 'Pause',
+        resume: 'Resume',
+        nextPhase: 'Poured! Start steeping',
+        secondBrew: (time) => `Second steep (${time} min)`,
+        cancel: 'Cancel',
+        newTea: 'New tea',
+        wakeReady: 'Ready',
+        wakeActive: 'Screen stays awake during countdown',
+        wakeFallback: 'Standard mode'
+      }
+    };
+
+    const TEAS = {
+      green: {
+        temp: '~78°C',
+        brew: 150,
+        secondBrew: 60,
+        cool: { kettle: 480, jug: 240, mug: 150 }
+      },
+      white: {
+        temp: '~82°C',
+        brew: 210,
+        secondBrew: 75,
+        cool: { kettle: 390, jug: 195, mug: 120 }
+      },
+      black: {
+        temp: null, // pobierane dynamicznie z I18N (tempBoiling)
+        brew: 210,
+        secondBrew: 0,
+        cool: null
+      }
+    };
+
+    // Domyślnie: polski, zielona, czajnik
+    let currentLang = safeGetStorage('tea_lang', 'pl');
+    if (!I18N[currentLang]) currentLang = 'pl';
+
+    let selectedTea = safeGetStorage('tea_type_v2', 'green');
+    let selectedVessel = safeGetStorage('tea_vessel_v2', 'kettle');
+
+    if (!TEAS[selectedTea]) selectedTea = 'green';
+    if (!['kettle', 'jug', 'mug'].includes(selectedVessel)) selectedVessel = 'kettle';
+
+    let currentPhase = 'idle'; // idle | cooling | ready_to_brew | brewing | done
+    let isSecondBrewActive = false;
+    let remainingSeconds = 0;
+    let endTime = null;
+    let timerInterval = null;
+    let isPaused = false;
+    let wakeLock = null;
+    let wakeState = 'ready'; // ready | active | fallback
+    let audioCtx = null;
+
+    // Elementy DOM
+    const langToggle = document.getElementById('langToggle');
+    const appTitle = document.getElementById('appTitle');
+    const subHeader = document.getElementById('subHeader');
+    const secTeaTitle = document.getElementById('secTeaTitle');
+    const secVesselTitle = document.getElementById('secVesselTitle');
+    const lblGreen = document.getElementById('lblGreen');
+    const lblWhite = document.getElementById('lblWhite');
+    const lblBlack = document.getElementById('lblBlack');
+    const lblKettle = document.getElementById('lblKettle');
+    const subKettle = document.getElementById('subKettle');
+    const lblJug = document.getElementById('lblJug');
+    const lblMug = document.getElementById('lblMug');
+    const sumCoolLabel = document.getElementById('sumCoolLabel');
+    const sumBrewLabel = document.getElementById('sumBrewLabel');
+
+    const teaButtons = document.querySelectorAll('#teaGrid .choice-btn');
+    const vesselButtons = document.querySelectorAll('#vesselGrid .choice-btn');
+    const vesselSection = document.getElementById('vesselSection');
+    const coolPreview = document.getElementById('coolPreview');
+    const brewPreview = document.getElementById('brewPreview');
+    const startBtn = document.getElementById('startBtn');
+
+    const setupScreen = document.getElementById('setupScreen');
+    const timerScreen = document.getElementById('timerScreen');
+    const setupActions = document.getElementById('setupActions');
+    const timerActions = document.getElementById('timerActions');
+
+    const phaseBadge = document.getElementById('phaseBadge');
+    const timeDisplay = document.getElementById('timeDisplay');
+    const tempLabel = document.getElementById('tempLabel');
+    const statusMsg = document.getElementById('statusMsg');
+    const adjustRow = document.getElementById('adjustRow');
+    const pauseBtn = document.getElementById('pauseBtn');
+    const nextPhaseBtn = document.getElementById('nextPhaseBtn');
+    const secondBrewBtn = document.getElementById('secondBrewBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const wakeStatus = document.getElementById('wakeStatus');
+
+    function t() {
+      return I18N[currentLang];
+    }
+
+    function getTeaTemp(teaKey) {
+      return TEAS[teaKey].temp || t().tempBoiling;
+    }
+
+    function formatTime(sec) {
+      const s = Math.max(0, Math.ceil(sec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+    }
+
+    function updateWakeText() {
+      if (wakeState === 'active') wakeStatus.textContent = t().wakeActive;
+      else if (wakeState === 'fallback') wakeStatus.textContent = t().wakeFallback;
+      else wakeStatus.textContent = t().wakeReady;
+    }
+
+    function applyTranslations() {
+      const tr = t();
+      document.documentElement.lang = currentLang;
+      document.title = tr.pageTitle;
+      langToggle.textContent = currentLang === 'pl' ? 'EN' : 'PL';
+
+      appTitle.textContent = tr.appTitle;
+      secTeaTitle.textContent = tr.secTea;
+      secVesselTitle.textContent = tr.secVessel;
+      lblGreen.textContent = tr.teaNames.green;
+      lblWhite.textContent = tr.teaNames.white;
+      lblBlack.textContent = tr.teaNames.black;
+      lblKettle.textContent = tr.kettle;
+      subKettle.textContent = tr.kettleSub;
+      lblJug.textContent = tr.jug;
+      lblMug.textContent = tr.mug;
+      sumCoolLabel.textContent = tr.sumCool;
+      sumBrewLabel.textContent = tr.sumBrew;
+      nextPhaseBtn.textContent = tr.nextPhase;
+
+      updateSetupUI();
+      refreshActiveTimerTexts();
+      updateWakeText();
+    }
+
+    function refreshActiveTimerTexts() {
+      if (currentPhase === 'idle') {
+        subHeader.textContent = t().subSetup;
+        return;
+      }
+
+      const tr = t();
+      const tea = TEAS[selectedTea];
+      const tempStr = getTeaTemp(selectedTea);
+      subHeader.textContent = tr.teaHeader[selectedTea];
+      pauseBtn.textContent = isPaused ? tr.resume : tr.pause;
+
+      if (currentPhase === 'cooling') {
+        phaseBadge.textContent = tr.phaseCooling;
+        tempLabel.textContent = tr.targetTemp(tempStr);
+        statusMsg.textContent = isPaused ? tr.msgPaused : tr.msgCooling;
+        resetBtn.textContent = tr.cancel;
+      } else if (currentPhase === 'ready_to_brew') {
+        phaseBadge.textContent = tr.phaseReady;
+        tempLabel.textContent = tr.targetTemp(tempStr);
+        statusMsg.textContent = tr.msgReady(tempStr);
+        resetBtn.textContent = tr.cancel;
+      } else if (currentPhase === 'brewing') {
+        phaseBadge.textContent = isSecondBrewActive ? tr.phaseSecondBrew : tr.phaseBrewing;
+        tempLabel.textContent = tr.currentTemp(tempStr);
+        statusMsg.textContent = isPaused ? tr.msgPaused : tr.msgBrewing;
+        resetBtn.textContent = tr.cancel;
+      } else if (currentPhase === 'done') {
+        phaseBadge.textContent = tr.phaseDone;
+        tempLabel.textContent = tr.currentTemp(tempStr);
+        statusMsg.textContent = tr.msgDone;
+        resetBtn.textContent = tr.newTea;
+        if (tea.secondBrew > 0) {
+          secondBrewBtn.textContent = tr.secondBrew(formatTime(tea.secondBrew));
+        }
+      }
+    }
+
+    langToggle.addEventListener('click', () => {
+      currentLang = currentLang === 'pl' ? 'en' : 'pl';
+      safeSetStorage('tea_lang', currentLang);
+      applyTranslations();
+    });
+
+    // Dźwięk gongu (Web Audio API)
+    function initAudio() {
+      try {
+        if (!audioCtx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) audioCtx = new AudioContext();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+      } catch (e) {}
+    }
+
+    function playChime(doubleChime = false) {
+      try {
+        initAudio();
+        if (audioCtx) {
+          const notes = doubleChime ? [587.33, 880, 1174.66] : [523.25, 783.99];
+          notes.forEach((freq, idx) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime + idx * 0.22);
+
+            gain.gain.setValueAtTime(0.001, audioCtx.currentTime + idx * 0.22);
+            gain.gain.exponentialRampToValueAtTime(0.3, audioCtx.currentTime + idx * 0.22 + 0.04);
+            gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + idx * 0.22 + 1.1);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            osc.start(audioCtx.currentTime + idx * 0.22);
+            osc.stop(audioCtx.currentTime + idx * 0.22 + 1.15);
+          });
+        }
+      } catch (e) {}
+
+      try {
+        if (navigator.vibrate) {
+          navigator.vibrate(doubleChime ? [250, 120, 250, 120, 400] : [300, 150, 300]);
+        }
+      } catch (e) {}
+    }
+
+    // Blokada wygaszania ekranu
+    async function requestWakeLock() {
+      if ('wakeLock' in navigator) {
+        try {
+          wakeLock = await navigator.wakeLock.request('screen');
+          wakeState = 'active';
+          updateWakeText();
+          wakeLock.addEventListener('release', () => {
+            if (currentPhase === 'idle') {
+              wakeState = 'ready';
+              updateWakeText();
+            }
+          });
+        } catch (err) {
+          wakeState = 'fallback';
+          updateWakeText();
+        }
+      }
+    }
+
+    function releaseWakeLock() {
+      if (wakeLock) {
+        try { wakeLock.release(); } catch (e) {}
+        wakeLock = null;
+      }
+      wakeState = 'ready';
+      updateWakeText();
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && (currentPhase === 'cooling' || currentPhase === 'brewing')) {
+        requestWakeLock();
+      }
+    });
+
+    function updateSetupUI() {
+      teaButtons.forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tea === selectedTea);
+      });
+      vesselButtons.forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.vessel === selectedVessel);
+      });
+
+      const tea = TEAS[selectedTea];
+      const tr = t();
+      brewPreview.textContent = `${formatTime(tea.brew)} min`;
+
+      if (tea.cool) {
+        vesselSection.classList.remove('hidden');
+        const coolSec = tea.cool[selectedVessel];
+        coolPreview.textContent = `${formatTime(coolSec)} min`;
+        startBtn.textContent = tr.startCool;
+        startBtn.classList.add('warm');
+      } else {
+        vesselSection.classList.add('hidden');
+        coolPreview.textContent = tr.skipped;
+        startBtn.textContent = tr.startBrewNow;
+        startBtn.classList.remove('warm');
+      }
+
+      safeSetStorage('tea_type_v2', selectedTea);
+      safeSetStorage('tea_vessel_v2', selectedVessel);
+    }
+
+    teaButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        selectedTea = btn.dataset.tea;
+        updateSetupUI();
+      });
+    });
+
+    vesselButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        selectedVessel = btn.dataset.vessel;
+        updateSetupUI();
+      });
+    });
+
+    function startCountdown(seconds) {
+      clearInterval(timerInterval);
+      remainingSeconds = seconds;
+      isPaused = false;
+      pauseBtn.textContent = t().pause;
+      endTime = Date.now() + remainingSeconds * 1000;
+      timeDisplay.textContent = formatTime(remainingSeconds);
+
+      timerInterval = setInterval(() => {
+        if (isPaused) return;
+        const diff = (endTime - Date.now()) / 1000;
+        if (diff <= 0) {
+          remainingSeconds = 0;
+          timeDisplay.textContent = '00:00';
+          clearInterval(timerInterval);
+          handlePhaseComplete();
+        } else {
+          remainingSeconds = diff;
+          timeDisplay.textContent = formatTime(remainingSeconds);
+        }
+      }, 250);
+    }
+
+    function switchToTimerView() {
+      setupScreen.style.display = 'none';
+      setupActions.style.display = 'none';
+      timerScreen.style.display = 'flex';
+      timerActions.style.display = 'flex';
+    }
+
+    function switchToSetupView() {
+      clearInterval(timerInterval);
+      currentPhase = 'idle';
+      isPaused = false;
+      releaseWakeLock();
+      timerScreen.style.display = 'none';
+      timerActions.style.display = 'none';
+      setupScreen.style.display = 'block';
+      setupActions.style.display = 'flex';
+      subHeader.textContent = t().subSetup;
+    }
+
+    function beginCooling() {
+      const tea = TEAS[selectedTea];
+      currentPhase = 'cooling';
+      isSecondBrewActive = false;
+      phaseBadge.classList.add('cool');
+      adjustRow.style.display = 'flex';
+      nextPhaseBtn.style.display = 'none';
+      secondBrewBtn.style.display = 'none';
+
+      startCountdown(tea.cool[selectedVessel]);
+      refreshActiveTimerTexts();
+    }
+
+    function beginBrewing(customDuration = null, isSecond = false) {
+      const tea = TEAS[selectedTea];
+      currentPhase = 'brewing';
+      isSecondBrewActive = isSecond;
+      phaseBadge.classList.remove('cool');
+      adjustRow.style.display = 'flex';
+      nextPhaseBtn.style.display = 'none';
+      secondBrewBtn.style.display = 'none';
+
+      startCountdown(customDuration || tea.brew);
+      refreshActiveTimerTexts();
+    }
+
+    function handlePhaseComplete() {
+      const tea = TEAS[selectedTea];
+
+      if (currentPhase === 'cooling') {
+        currentPhase = 'ready_to_brew';
+        playChime(false);
+        adjustRow.style.display = 'none';
+        nextPhaseBtn.style.display = 'block';
+        refreshActiveTimerTexts();
+      } else if (currentPhase === 'brewing') {
+        currentPhase = 'done';
+        playChime(true);
+        adjustRow.style.display = 'none';
+        nextPhaseBtn.style.display = 'none';
+
+        if (tea.secondBrew > 0) {
+          secondBrewBtn.style.display = 'block';
+        }
+        refreshActiveTimerTexts();
+      }
+    }
+
+    // Obsługa przycisków
+    startBtn.addEventListener('click', () => {
+      initAudio();
+      requestWakeLock();
+      switchToTimerView();
+
+      const tea = TEAS[selectedTea];
+      if (tea.cool) {
+        beginCooling();
+      } else {
+        beginBrewing();
+      }
+    });
+
+    nextPhaseBtn.addEventListener('click', () => {
+      initAudio();
+      beginBrewing();
+    });
+
+    secondBrewBtn.addEventListener('click', () => {
+      initAudio();
+      requestWakeLock();
+      beginBrewing(TEAS[selectedTea].secondBrew, true);
+    });
+
+    pauseBtn.addEventListener('click', () => {
+      if (currentPhase !== 'cooling' && currentPhase !== 'brewing') return;
+      if (!isPaused) {
+        isPaused = true;
+        remainingSeconds = Math.max(0, (endTime - Date.now()) / 1000);
+      } else {
+        isPaused = false;
+        endTime = Date.now() + remainingSeconds * 1000;
+      }
+      refreshActiveTimerTexts();
+    });
+
+    document.getElementById('minus30Btn').addEventListener('click', () => {
+      if (isPaused) {
+        remainingSeconds = Math.max(5, remainingSeconds - 30);
+        timeDisplay.textContent = formatTime(remainingSeconds);
+      } else {
+        const left = (endTime - Date.now()) / 1000;
+        const updated = Math.max(5, left - 30);
+        endTime = Date.now() + updated * 1000;
+        timeDisplay.textContent = formatTime(updated);
+      }
+    });
+
+    document.getElementById('plus30Btn').addEventListener('click', () => {
+      if (isPaused) {
+        remainingSeconds += 30;
+        timeDisplay.textContent = formatTime(remainingSeconds);
+      } else {
+        endTime += 30 * 1000;
+        timeDisplay.textContent = formatTime((endTime - Date.now()) / 1000);
+      }
+    });
+
+    resetBtn.addEventListener('click', switchToSetupView);
+
+    // Inicjalizacja
+    applyTranslations();
+  </script>
+</body>
+</html>
