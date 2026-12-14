@@ -7,7 +7,8 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <title>Asystent Herbaty</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍵</text></svg>">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8D%B5%3C/text%3E%3C/svg%3E">
   <style>
     :root {
       --bg: #121614;
@@ -145,7 +146,6 @@
       display: none;
     }
 
-    /* Paski opcji: Charakter naparu + Numer zalania */
     .options-stack {
       display: flex;
       flex-direction: column;
@@ -471,7 +471,6 @@
       </div>
     </div>
 
-    <!-- PASKI OPCJI: PROFIL MOCY + NUMER ZALANIA -->
     <div class="options-stack">
       <div class="option-bar">
         <span class="option-label" id="strengthBarLabel">Charakter:</span>
@@ -540,10 +539,19 @@
     </div>
   </footer>
 
+  <!-- Natywny odtwarzacz HTML5 Audio (utrzymuje działanie przy wygaszonym ekranie na Androidzie) -->
+  <audio id="bgAudioPlayer" loop playsinline preload="auto" style="display:none;"></audio>
+
   <script>
-    const ACTIVE_STATE_KEY = 'tea_active_timer_v2';
-    const ALARM_REPEAT_MS = 3500;      // Uderzenie akordu co 3,5 sekundy
-    const ALARM_MAX_DURATION_MS = 60000; // Maksymalny czas dzwonienia alarmu: 60 sekund
+    // Rejestracja Service Workera (dla instalacji PWA i pojedynczego okna)
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    const ACTIVE_STATE_KEY = 'tea_active_timer_v3';
+    const ALARM_MAX_DURATION_MS = 60000; // Auto-wyłączenie alarmu po 60 sekundach
 
     function safeGetStorage(key, fallback) {
       try {
@@ -579,6 +587,7 @@
         tagBold: '🔥 Napar wytrawny (mocny)',
         steepLabel: 'Zalanie liści:',
         teaNames: { green: 'Zielona', white: 'Biała', black: 'Czarna' },
+        teaFull: { green: 'Zielona herbata', white: 'Biała herbata', black: 'Czarna herbata' },
         tempBoiling: '~98°C (Wrzątek)',
         kettle: 'Czajnik',
         jug: 'Dzbanek',
@@ -631,6 +640,7 @@
         tagBold: '🔥 Bold & full-bodied',
         steepLabel: 'Infusion:',
         teaNames: { green: 'Green', white: 'White', black: 'Black' },
+        teaFull: { green: 'Green Tea', white: 'White Tea', black: 'Black Tea' },
         tempBoiling: '~98°C (Boiling)',
         kettle: 'Kettle',
         jug: 'Pitcher',
@@ -703,7 +713,7 @@
       }
     };
 
-    // Stan preferencji (domyślnie: polski, zielona, czajnik, wytrawny, szum w tle)
+    // Stan preferencji
     let currentLang = safeGetStorage('tea_lang', 'pl');
     if (!I18N[currentLang]) currentLang = 'pl';
 
@@ -727,18 +737,12 @@
     let isPaused = false;
     let wakeLock = null;
 
-    // Silnik Web Audio API (tło + cykliczny alarm z auto-stopem po 60 s)
-    let audioCtx = null;
-    let noiseNode = null;
-    let noiseGain = null;
-    let keepAliveOsc = null;
-    let keepAliveGain = null;
-
     let isAlarmRinging = false;
-    let alarmLoopInterval = null;
+    let alarmVibrateInterval = null;
     let alarmAutoStopTimeout = null;
 
     // Elementy DOM
+    const bgAudioPlayer = document.getElementById('bgAudioPlayer');
     const langToggle = document.getElementById('langToggle');
     const soundToggleBtn = document.getElementById('soundToggleBtn');
     const timerSoundActionBtn = document.getElementById('timerSoundActionBtn');
@@ -838,167 +842,219 @@
         steep: selectedSteep,
         isPaused: isPaused,
         endTime: endTime,
-        remainingSeconds: remainingSeconds,
-        completedAt: (currentPhase === 'ready_to_brew' || currentPhase === 'done') ? Date.now() : null
+        remainingSeconds: remainingSeconds
       };
       safeSetStorage(ACTIVE_STATE_KEY, JSON.stringify(payload));
     }
 
-    // --- SILNIK AUDIO ---
-    function initAudio() {
+    // --- GENERATOR PLIKÓW WAV STEREO (2 KANAŁY L+R) DO ODTWARZACZA HTML5 <AUDIO> ---
+    // Dzięki HTML5 <audio> dźwięk gra na obu słuchawkach i NIE wyłącza się po zablokowaniu ekranu!
+    const WAV_URLS = {
+      noise: null,
+      silent: null,
+      alarmCool: null,
+      alarmBrew: null
+    };
+    let currentTrackKey = null;
+
+    function createStereoWavBlobUrl(durationSec, sampleRate, sampleGenerator) {
+      const numChannels = 2; // Prawdziwe stereo (Lewy + Prawy kanał)
+      const numFrames = Math.floor(durationSec * sampleRate);
+      const dataSize = numFrames * numChannels * 2;
+      const buffer = new ArrayBuffer(44 + dataSize);
+      const view = new DataView(buffer);
+
+      function writeStr(offset, str) {
+        for (let i = 0; i < str.length; i++) {
+          view.setUint8(offset + i, str.charCodeAt(i));
+        }
+      }
+
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + dataSize, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true); // PCM
+      view.setUint16(22, numChannels, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * numChannels * 2, true);
+      view.setUint16(32, numChannels * 2, true);
+      view.setUint16(34, 16, true); // 16-bit
+      writeStr(36, 'data');
+      view.setUint32(40, dataSize, true);
+
+      let offset = 44;
+      for (let i = 0; i < numFrames; i++) {
+        const pair = sampleGenerator(i, numFrames, sampleRate);
+        const sL = Math.max(-1, Math.min(1, pair[0]));
+        const sR = Math.max(-1, Math.min(1, pair[1]));
+        view.setInt16(offset, sL < 0 ? sL * 0x8000 : sL * 0x7FFF, true);
+        view.setInt16(offset + 2, sR < 0 ? sR * 0x8000 : sR * 0x7FFF, true);
+        offset += 4;
+      }
+
+      return URL.createObjectURL(new Blob([buffer], { type: 'audio/wav' }));
+    }
+
+    function ensureAudioAssetsReady() {
+      if (WAV_URLS.noise) return;
+      const sr = 22050;
+
+      // 1. Ciepły szum wody stereo (6-sekundowa bezszwowa pętla z płynnym crossfade'em na końcach)
+      let lastL = 0;
+      let lastR = 0;
+      const fadeFrames = Math.floor(0.15 * sr);
+      WAV_URLS.noise = createStereoWavBlobUrl(6, sr, (i, total) => {
+        const wL = Math.random() * 2 - 1;
+        const wR = Math.random() * 2 - 1;
+        lastL = (lastL + 0.03 * wL) / 1.03;
+        lastR = (lastR + 0.03 * wR) / 1.03;
+
+        // Wygładzenie początku i końca pętli, żeby nie było kliknięcia
+        let env = 1.0;
+        if (i < fadeFrames) env = i / fadeFrames;
+        else if (i > total - fadeFrames) env = (total - i) / fadeFrames;
+
+        const gain = 0.22 * env;
+        // Delikatne zmieszanie L i R dla naturalnej przestrzeni w słuchawkach
+        const outL = (lastL * 0.85 + lastR * 0.15) * 3.0 * gain;
+        const outR = (lastR * 0.85 + lastL * 0.15) * 3.0 * gain;
+        return [outL, outR];
+      });
+
+      // 2. Tryb cichy (niesłyszalny sygnał podtrzymujący działanie stopera w tle dla Androida)
+      WAV_URLS.silent = createStereoWavBlobUrl(3, sr, (i) => {
+        const v = Math.sin((2 * Math.PI * 30 * i) / sr) * 0.0003;
+        return [v, v];
+      });
+
+      // 3. Pętla alarmu końca studzenia (3,5 s: ciepły dwudźwięk stereo)
+      const coolNotes = [392.00, 587.33];
+      WAV_URLS.alarmCool = createStereoWavBlobUrl(3.5, sr, (i) => {
+        const tSec = i / sr;
+        let sample = 0;
+        coolNotes.forEach((freq, idx) => {
+          const start = idx * 0.16;
+          if (tSec >= start && tSec <= start + 1.9) {
+            const dt = tSec - start;
+            const attack = Math.min(1, dt / 0.04);
+            const decay = Math.exp(-dt * 2.6);
+            sample += Math.sin(2 * Math.PI * freq * dt) * attack * decay * 0.34;
+          }
+        });
+        return [sample, sample];
+      });
+
+      // 4. Pętla alarmu końca parzenia (3,5 s: pełny trójdźwięk stereo)
+      const brewNotes = [440.00, 554.37, 659.25];
+      WAV_URLS.alarmBrew = createStereoWavBlobUrl(3.5, sr, (i) => {
+        const tSec = i / sr;
+        let sample = 0;
+        brewNotes.forEach((freq, idx) => {
+          const start = idx * 0.15;
+          if (tSec >= start && tSec <= start + 2.1) {
+            const dt = tSec - start;
+            const attack = Math.min(1, dt / 0.04);
+            const decay = Math.exp(-dt * 2.3);
+            sample += Math.sin(2 * Math.PI * freq * dt) * attack * decay * 0.30;
+          }
+        });
+        return [sample, sample];
+      });
+    }
+
+    function updateMediaSessionInfo() {
+      if (!('mediaSession' in navigator)) return;
       try {
-        if (!audioCtx) {
-          const AudioContext = window.AudioContext || window.webkitAudioContext;
-          if (AudioContext) audioCtx = new AudioContext();
-        }
-        if (audioCtx && audioCtx.state === 'suspended') {
-          audioCtx.resume();
-        }
+        const tr = t();
+        let stageTitle = tr.appTitle;
+        if (currentPhase === 'cooling') stageTitle = tr.phaseCooling(selectedSteep);
+        else if (currentPhase === 'ready_to_brew') stageTitle = tr.phaseReady;
+        else if (currentPhase === 'brewing') stageTitle = tr.phaseBrewing(selectedSteep);
+        else if (currentPhase === 'done') stageTitle = tr.phaseDone(selectedSteep);
+
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: `${stageTitle} (${formatTime(remainingSeconds)})`,
+          artist: tr.teaFull[selectedTea],
+          album: tr.pageTitle
+        });
+
+        navigator.mediaSession.setActionHandler('pause', () => {
+          if (isAlarmRinging) {
+            stopAlarmLoop();
+          } else if ((currentPhase === 'cooling' || currentPhase === 'brewing') && !isPaused) {
+            togglePauseState();
+          }
+        });
+        navigator.mediaSession.setActionHandler('play', () => {
+          if ((currentPhase === 'cooling' || currentPhase === 'brewing') && isPaused) {
+            togglePauseState();
+          }
+        });
       } catch (e) {}
     }
 
-    function startSilentKeepAlive() {
-      try {
-        initAudio();
-        if (!audioCtx || keepAliveOsc) return;
-        keepAliveOsc = audioCtx.createOscillator();
-        keepAliveGain = audioCtx.createGain();
-        keepAliveOsc.type = 'sine';
-        keepAliveOsc.frequency.setValueAtTime(30, audioCtx.currentTime);
-        keepAliveGain.gain.setValueAtTime(0.0005, audioCtx.currentTime);
-        keepAliveOsc.connect(keepAliveGain);
-        keepAliveGain.connect(audioCtx.destination);
-        keepAliveOsc.start();
-      } catch (e) {}
-    }
+    function playHtmlAudioTrack(trackKey) {
+      ensureAudioAssetsReady();
+      const targetUrl = WAV_URLS[trackKey];
+      if (!targetUrl) return;
 
-    function stopSilentKeepAlive() {
-      if (keepAliveOsc) {
-        try { keepAliveOsc.stop(); keepAliveOsc.disconnect(); } catch (e) {}
-        keepAliveOsc = null;
+      if (currentTrackKey !== trackKey) {
+        currentTrackKey = trackKey;
+        bgAudioPlayer.src = targetUrl;
+        bgAudioPlayer.loop = true;
       }
-      if (keepAliveGain) {
-        try { keepAliveGain.disconnect(); } catch (e) {}
-        keepAliveGain = null;
+
+      const playPromise = bgAudioPlayer.play();
+      if (playPromise !== undefined) {
+        playPromise.then(() => {
+          if ('mediaSession' in navigator) {
+            navigator.mediaSession.playbackState = 'playing';
+          }
+          updateMediaSessionInfo();
+        }).catch(() => {});
       }
     }
 
-    function startWarmNoise() {
+    function stopHtmlAudioTrack() {
       try {
-        initAudio();
-        if (!audioCtx || noiseNode) return;
-        const bufferSize = audioCtx.sampleRate * 2;
-        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-        const output = buffer.getChannelData(0);
-        let lastOut = 0.0;
-        for (let i = 0; i < bufferSize; i++) {
-          const white = Math.random() * 2 - 1;
-          output[i] = (lastOut + (0.02 * white)) / 1.02;
-          lastOut = output[i];
-          output[i] *= 3.2;
+        bgAudioPlayer.pause();
+        bgAudioPlayer.currentTime = 0;
+        if ('mediaSession' in navigator) {
+          navigator.mediaSession.playbackState = 'none';
         }
-
-        noiseNode = audioCtx.createBufferSource();
-        noiseNode.buffer = buffer;
-        noiseNode.loop = true;
-
-        const filter = audioCtx.createBiquadFilter();
-        filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(700, audioCtx.currentTime);
-
-        noiseGain = audioCtx.createGain();
-        noiseGain.gain.setValueAtTime(0.038, audioCtx.currentTime);
-
-        noiseNode.connect(filter);
-        filter.connect(noiseGain);
-        noiseGain.connect(audioCtx.destination);
-        noiseNode.start();
       } catch (e) {}
-    }
-
-    function stopWarmNoise() {
-      if (noiseNode) {
-        try { noiseNode.stop(); noiseNode.disconnect(); } catch (e) {}
-        noiseNode = null;
-      }
-      if (noiseGain) {
-        try { noiseGain.disconnect(); } catch (e) {}
-        noiseGain = null;
-      }
-    }
-
-    function stopBackgroundAudio() {
-      stopWarmNoise();
-      stopSilentKeepAlive();
     }
 
     function syncBackgroundAudio() {
-      stopWarmNoise();
       const isActivelyCounting = (currentPhase === 'cooling' || currentPhase === 'brewing') && !isPaused;
       if (!isActivelyCounting) {
-        if (!isAlarmRinging) stopSilentKeepAlive();
+        if (!isAlarmRinging) stopHtmlAudioTrack();
         return;
       }
-
-      initAudio();
-      startSilentKeepAlive();
-
-      if (selectedSound === 'noise') {
-        startWarmNoise();
-      }
+      playHtmlAudioTrack(selectedSound === 'noise' ? 'noise' : 'silent');
     }
 
-    // Pojedyncze uderzenie akordu/gongu
-    function playChordStrike(isBrewDone = false) {
-      try {
-        initAudio();
-        if (audioCtx) {
-          // Ciepły akord: dla końca studzenia dwudźwięk, dla końca parzenia pełny trójdźwięk
-          const notes = isBrewDone ? [440, 554.37, 659.25] : [392.00, 587.33];
-          const now = audioCtx.currentTime;
-          notes.forEach((freq, idx) => {
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-            osc.type = 'sine';
-            const startAt = now + idx * 0.16;
-            osc.frequency.setValueAtTime(freq, startAt);
-
-            gain.gain.setValueAtTime(0.0001, startAt);
-            gain.gain.exponentialRampToValueAtTime(0.24, startAt + 0.05);
-            gain.gain.exponentialRampToValueAtTime(0.0001, startAt + 1.8);
-
-            osc.connect(gain);
-            gain.connect(audioCtx.destination);
-
-            osc.start(startAt);
-            osc.stop(startAt + 1.85);
-          });
-        }
-      } catch (e) {}
-
-      try {
-        if (navigator.vibrate) {
-          navigator.vibrate(isBrewDone ? [220, 100, 220] : [250]);
-        }
-      } catch (e) {}
-    }
-
-    // Uruchomienie cyklicznego alarmu z automatycznym wyłączeniem po 60 sekundach
+    // Uruchomienie cyklicznego alarmu przez HTML5 <audio> (działa również na zablokowanym ekranie!) + auto-stop po 60s
     function startAlarmLoop(isBrewDone = false, maxDurationMs = ALARM_MAX_DURATION_MS) {
       stopAlarmLoop();
-      stopWarmNoise();
-      startSilentKeepAlive(); // utrzymuje audio aktywne przez tę minutę dzwonienia
-
       isAlarmRinging = true;
       timerCircle.classList.toggle('ringing', isBrewDone);
       timerCircle.classList.toggle('ringing-warm', !isBrewDone);
       updateSoundUI();
 
-      playChordStrike(isBrewDone);
+      playHtmlAudioTrack(isBrewDone ? 'alarmBrew' : 'alarmCool');
 
-      alarmLoopInterval = setInterval(() => {
-        playChordStrike(isBrewDone);
-      }, ALARM_REPEAT_MS);
+      const triggerVib = () => {
+        try {
+          if (navigator.vibrate) {
+            navigator.vibrate(isBrewDone ? [220, 100, 220] : [250]);
+          }
+        } catch (e) {}
+      };
+      triggerVib();
+      alarmVibrateInterval = setInterval(triggerVib, 3500);
 
       alarmAutoStopTimeout = setTimeout(() => {
         stopAlarmLoop();
@@ -1006,18 +1062,19 @@
     }
 
     function stopAlarmLoop() {
-      if (alarmLoopInterval) {
-        clearInterval(alarmLoopInterval);
-        alarmLoopInterval = null;
+      if (alarmVibrateInterval) {
+        clearInterval(alarmVibrateInterval);
+        alarmVibrateInterval = null;
       }
       if (alarmAutoStopTimeout) {
         clearTimeout(alarmAutoStopTimeout);
         alarmAutoStopTimeout = null;
       }
+      const wasRinging = isAlarmRinging;
       isAlarmRinging = false;
       timerCircle.classList.remove('ringing', 'ringing-warm');
-      if (currentPhase !== 'cooling' && currentPhase !== 'brewing') {
-        stopSilentKeepAlive();
+      if (wasRinging && currentPhase !== 'cooling' && currentPhase !== 'brewing') {
+        stopHtmlAudioTrack();
       }
       updateSoundUI();
     }
@@ -1038,14 +1095,37 @@
       }
     }
 
-    document.addEventListener('pointerdown', () => {
-      if (((currentPhase === 'cooling' || currentPhase === 'brewing') && !isPaused) || isAlarmRinging) {
-        if (!audioCtx || audioCtx.state === 'suspended') {
-          initAudio();
-          if (currentPhase === 'cooling' || currentPhase === 'brewing') {
-            syncBackgroundAudio();
-          }
+    // Sprawdzenie czasu (wywoływane zarówno przez setInterval, jak i przez zdarzenie `timeupdate` z odtwarzacza audio w tle!)
+    function checkTimerProgress() {
+      if (isPaused || (currentPhase !== 'cooling' && currentPhase !== 'brewing')) return;
+      const diff = (endTime - Date.now()) / 1000;
+      if (diff <= 0) {
+        remainingSeconds = 0;
+        timeDisplay.textContent = '00:00';
+        clearInterval(timerInterval);
+        handlePhaseComplete();
+      } else {
+        const prevWhole = Math.ceil(remainingSeconds);
+        remainingSeconds = diff;
+        const currWhole = Math.ceil(remainingSeconds);
+        timeDisplay.textContent = formatTime(remainingSeconds);
+        if (currWhole !== prevWhole && currWhole % 5 === 0) {
+          updateMediaSessionInfo();
         }
+      }
+    }
+
+    // Kluczowy mechanizm dla wygaszonego ekranu: gdy Android spowalnia setInterval, zdarzenie timeupdate z grającego <audio> wybudza JS i odpala alarm na czas!
+    bgAudioPlayer.addEventListener('timeupdate', () => {
+      if ((currentPhase === 'cooling' || currentPhase === 'brewing') && !isPaused) {
+        checkTimerProgress();
+      }
+    });
+
+    document.addEventListener('pointerdown', () => {
+      ensureAudioAssetsReady();
+      if ((currentPhase === 'cooling' || currentPhase === 'brewing') && !isPaused && bgAudioPlayer.paused) {
+        syncBackgroundAudio();
       }
     }, { passive: true });
 
@@ -1053,18 +1133,7 @@
       if (document.visibilityState === 'visible') {
         if (currentPhase === 'cooling' || currentPhase === 'brewing') {
           requestWakeLock();
-          if (!isPaused && endTime) {
-            const diff = (endTime - Date.now()) / 1000;
-            if (diff <= 0) {
-              remainingSeconds = 0;
-              timeDisplay.textContent = '00:00';
-              clearInterval(timerInterval);
-              handlePhaseComplete();
-            } else {
-              remainingSeconds = diff;
-              timeDisplay.textContent = formatTime(remainingSeconds);
-            }
-          }
+          checkTimerProgress();
         }
       }
     });
@@ -1241,6 +1310,7 @@
           }
         }
       }
+      updateMediaSessionInfo();
     }
 
     // --- ZDARZENIA DŹWIĘKU I JĘZYKA ---
@@ -1293,19 +1363,7 @@
     // --- LOGIKA TIMERA ---
     function attachCountdownInterval() {
       clearInterval(timerInterval);
-      timerInterval = setInterval(() => {
-        if (isPaused) return;
-        const diff = (endTime - Date.now()) / 1000;
-        if (diff <= 0) {
-          remainingSeconds = 0;
-          timeDisplay.textContent = '00:00';
-          clearInterval(timerInterval);
-          handlePhaseComplete();
-        } else {
-          remainingSeconds = diff;
-          timeDisplay.textContent = formatTime(remainingSeconds);
-        }
-      }, 250);
+      timerInterval = setInterval(checkTimerProgress, 250);
     }
 
     function startCountdown(seconds) {
@@ -1329,7 +1387,7 @@
     function switchToSetupView() {
       clearInterval(timerInterval);
       stopAlarmLoop();
-      stopBackgroundAudio();
+      stopHtmlAudioTrack();
       currentPhase = 'idle';
       isPaused = false;
       selectedSteep = 1;
@@ -1372,9 +1430,9 @@
     function showCompletedPhaseUI(triggerAlarm = true, remainingAlarmMs = ALARM_MAX_DURATION_MS) {
       const tea = TEAS[selectedTea];
       const maxSteeps = getMaxSteeps(selectedTea);
-      stopWarmNoise();
 
       if (currentPhase === 'ready_to_brew') {
+        remainingSeconds = 0;
         timeDisplay.textContent = '00:00';
         adjustRow.style.display = 'none';
         skipCoolingInlineBtn.style.display = 'none';
@@ -1385,8 +1443,10 @@
           startAlarmLoop(false, remainingAlarmMs);
         } else {
           stopAlarmLoop();
+          stopHtmlAudioTrack();
         }
       } else if (currentPhase === 'done') {
+        remainingSeconds = 0;
         timeDisplay.textContent = '00:00';
         adjustRow.style.display = 'none';
         nextPhaseBtn.style.display = 'none';
@@ -1402,6 +1462,7 @@
           startAlarmLoop(true, remainingAlarmMs);
         } else {
           stopAlarmLoop();
+          stopHtmlAudioTrack();
         }
       }
       persistActiveState();
@@ -1418,7 +1479,6 @@
       }
     }
 
-    // Odtworzenie stanu z localStorage (z uwzględnieniem limitu 60 s na alarm końcowy)
     function restoreSavedTimerIfAny() {
       const raw = safeGetStorage(ACTIVE_STATE_KEY, null);
       if (!raw) return;
@@ -1454,7 +1514,6 @@
             endTime = Number(saved.endTime) || Date.now();
             const diffMs = endTime - Date.now();
             if (diffMs <= 0) {
-              // Jeśli minęło mniej niż 60 sekund od końca, dokończ pozostały czas alarmu
               const elapsedSinceEnd = Math.abs(diffMs);
               const leftAlarmMs = Math.max(0, ALARM_MAX_DURATION_MS - elapsedSinceEnd);
               currentPhase = currentPhase === 'cooling' ? 'ready_to_brew' : 'done';
@@ -1475,9 +1534,23 @@
       }
     }
 
+    function togglePauseState() {
+      if (currentPhase !== 'cooling' && currentPhase !== 'brewing') return;
+      if (!isPaused) {
+        isPaused = true;
+        remainingSeconds = Math.max(0, (endTime - Date.now()) / 1000);
+      } else {
+        isPaused = false;
+        endTime = Date.now() + remainingSeconds * 1000;
+      }
+      persistActiveState();
+      syncBackgroundAudio();
+      refreshActiveTimerTexts();
+    }
+
     // --- OBSŁUGA PRZYCISKÓW AKCJI ---
     startBtn.addEventListener('click', () => {
-      initAudio();
+      ensureAudioAssetsReady();
       requestWakeLock();
       switchToTimerView();
 
@@ -1489,7 +1562,7 @@
     });
 
     skipCoolStartBtn.addEventListener('click', () => {
-      initAudio();
+      ensureAudioAssetsReady();
       requestWakeLock();
       switchToTimerView();
       beginBrewing();
@@ -1504,7 +1577,7 @@
 
     nextPhaseBtn.addEventListener('click', () => {
       stopAlarmLoop();
-      initAudio();
+      ensureAudioAssetsReady();
       beginBrewing();
     });
 
@@ -1513,7 +1586,7 @@
       if (selectedSteep < getMaxSteeps(selectedTea)) {
         stopAlarmLoop();
         selectedSteep += 1;
-        initAudio();
+        ensureAudioAssetsReady();
         requestWakeLock();
         if (tea.cool) {
           beginCooling();
@@ -1527,25 +1600,13 @@
       if (selectedSteep < getMaxSteeps(selectedTea)) {
         stopAlarmLoop();
         selectedSteep += 1;
-        initAudio();
+        ensureAudioAssetsReady();
         requestWakeLock();
         beginBrewing();
       }
     });
 
-    pauseBtn.addEventListener('click', () => {
-      if (currentPhase !== 'cooling' && currentPhase !== 'brewing') return;
-      if (!isPaused) {
-        isPaused = true;
-        remainingSeconds = Math.max(0, (endTime - Date.now()) / 1000);
-      } else {
-        isPaused = false;
-        endTime = Date.now() + remainingSeconds * 1000;
-      }
-      persistActiveState();
-      syncBackgroundAudio();
-      refreshActiveTimerTexts();
-    });
+    pauseBtn.addEventListener('click', togglePauseState);
 
     document.getElementById('minus30Btn').addEventListener('click', () => {
       if (isPaused) {
@@ -1558,6 +1619,7 @@
         timeDisplay.textContent = formatTime(updated);
       }
       persistActiveState();
+      updateMediaSessionInfo();
     });
 
     document.getElementById('plus30Btn').addEventListener('click', () => {
@@ -1569,6 +1631,7 @@
         timeDisplay.textContent = formatTime((endTime - Date.now()) / 1000);
       }
       persistActiveState();
+      updateMediaSessionInfo();
     });
 
     resetBtn.addEventListener('click', switchToSetupView);
